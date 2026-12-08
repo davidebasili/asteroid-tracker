@@ -2,79 +2,146 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://api.nasa.gov; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEO Tracker — Asteroidi vicini alla Terra | Davide Basili</title>
-<meta name="description" content="Dashboard live degli asteroidi che passano vicino alla Terra questa settimana, con dati NASA NeoWs.">
+<title>NEO Tracker — Asteroidi vicini alla Terra in 3D | Davide Basili</title>
+<meta name="description" content="Mappa 3D interattiva degli asteroidi che passano vicino alla Terra questa settimana, con dati live NASA NeoWs.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☄️</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav>
-  <a class="logo" href="https://davidebasili.github.io">davide<span>@basili</span>:~$</a>
-  <div class="nav-right">
-    <span class="nav-badge"><span class="dot" id="status-dot"></span><span id="status-text">connessione…</span></span>
-    <a class="nav-link" href="https://github.com/davidebasili/asteroid-tracker" target="_blank" rel="noopener">codice ↗</a>
-  </div>
-</nav>
 
-<main>
-  <header class="hero">
-    <p class="section-tag">nasa neows api</p>
-    <h1>Asteroidi vicini alla Terra, <span class="grad">questa settimana</span></h1>
-    <p class="lead">Ogni oggetto che passa vicino al nostro pianeta nei prossimi 7 giorni: quanto è grande, quanto va veloce e a che distanza passa. In rosso quelli che la NASA classifica come <strong>potenzialmente pericolosi</strong>.</p>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-orb"></span>NEO<span>tracker</span></a>
+  <nav>
+    <a href="#scena">Mappa 3D</a>
+    <a href="#legenda">Legenda</a>
+    <a href="#elenco">Elenco</a>
+    <a href="https://github.com/davidebasili/asteroid-tracker" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+  <span class="live"><span class="live-dot" id="status-dot"></span><span id="status-text">connessione…</span></span>
+</header>
 
-    <div class="terminal controls" role="group" aria-label="Filtri">
-      <div class="terminal-bar"><span></span><span></span><span></span><em>neo-tracker --week</em></div>
-      <div class="terminal-body">
-        <div class="ctrl-row">
-          <button class="btn-mini" id="prev-week" aria-label="Settimana precedente">← sett.</button>
-          <label class="field"><span class="prompt">$ from</span>
-            <input type="date" id="start-date">
-          </label>
-          <span class="range-to mono" id="end-date-label">→ …</span>
-          <button class="btn-mini" id="next-week" aria-label="Settimana successiva">sett. →</button>
-          <button class="btn-mini" id="today-btn">oggi</button>
-        </div>
-        <div class="ctrl-row">
-          <label class="field grow"><span class="prompt">$ grep</span>
-            <input type="search" id="search" placeholder="nome asteroide…" autocomplete="off">
-          </label>
-          <label class="check"><input type="checkbox" id="only-hazard"> solo pericolosi</label>
-          <details class="key-box">
-            <summary class="mono">api key</summary>
-            <div class="key-inner">
-              <input type="text" id="api-key" placeholder="DEMO_KEY" spellcheck="false" autocomplete="off">
-              <button class="btn-mini" id="save-key">salva</button>
-              <p class="hint">La DEMO_KEY ha un limite di ~30 richieste/ora. Una chiave gratuita su <a href="https://api.nasa.gov" target="_blank" rel="noopener">api.nasa.gov</a> ne dà 1000. Resta solo nel tuo browser (localStorage).</p>
-            </div>
-          </details>
-        </div>
+<main id="top">
+  <!-- ============ HERO + 3D ============ -->
+  <section class="hero" id="scena">
+    <div class="scene" id="scene">
+      <div class="scene-labels" id="scene-labels" aria-hidden="true"></div>
+      <div class="scene-tooltip" id="scene-tooltip" hidden></div>
+      <p class="scene-fallback" id="scene-fallback" hidden>Il tuo browser non supporta WebGL: la vista 3D non è disponibile, ma trovi tutti i dati nel grafico e nella tabella più sotto.</p>
+
+      <div class="hero-copy">
+        <p class="kicker">Dati live · NASA NeoWs</p>
+        <h1>Chi passa vicino alla Terra <em>questa settimana</em></h1>
+        <p class="sub">Ogni roccia spaziale che sfiora il nostro pianeta nei prossimi 7 giorni, nella sua posizione, con la sua grandezza e velocità. Trascina per ruotare, clicca un asteroide per i dettagli.</p>
+      </div>
+
+      <div class="scene-tools" role="group" aria-label="Controlli vista 3D">
+        <button class="icon-btn" id="zoom-in" aria-label="Avvicina">+</button>
+        <button class="icon-btn" id="zoom-out" aria-label="Allontana">−</button>
+        <button class="icon-btn" id="spin" aria-label="Rotazione automatica" aria-pressed="true">⟳</button>
+        <button class="icon-btn" id="view-top" aria-label="Vista dall'alto">⊙</button>
+      </div>
+
+      <aside class="hud" id="hud" aria-live="polite">
+        <p class="hud-empty">Seleziona un asteroide nella mappa o nell'elenco.</p>
+      </aside>
+
+      <div class="mini-key" aria-label="Legenda rapida">
+        <span><i class="k-dot safe"></i>non pericoloso</span>
+        <span><i class="k-dot hz"></i>potenzialmente pericoloso</span>
+        <span><i class="k-ring"></i>orbita della Luna</span>
+        <a href="#legenda">legenda completa ↓</a>
       </div>
     </div>
-  </header>
+  </section>
+
+  <!-- ============ CONTROLS ============ -->
+  <section class="controls" role="group" aria-label="Filtri">
+    <div class="week">
+      <button class="pill-btn" id="prev-week" aria-label="Settimana precedente">←</button>
+      <label class="date-field">
+        <span>dal</span>
+        <input type="date" id="start-date">
+      </label>
+      <span class="range-to" id="end-date-label">al …</span>
+      <button class="pill-btn" id="next-week" aria-label="Settimana successiva">→</button>
+      <button class="pill-btn ghost" id="today-btn">Oggi</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="search" placeholder="Cerca un asteroide…" autocomplete="off" aria-label="Cerca per nome">
+      <label class="toggle"><input type="checkbox" id="only-hazard"><span class="toggle-ui"></span>Solo pericolosi</label>
+    </div>
+  </section>
 
   <section id="error-box" class="error-box" hidden></section>
 
+  <!-- ============ STATS ============ -->
   <section class="stats" aria-live="polite">
-    <article class="stat"><p class="stat-label">asteroidi</p><p class="stat-value" id="s-total">—</p><p class="stat-sub" id="s-total-sub">&nbsp;</p></article>
-    <article class="stat hazard"><p class="stat-label">⚠ potenz. pericolosi</p><p class="stat-value" id="s-hazard">—</p><p class="stat-sub" id="s-hazard-sub">&nbsp;</p></article>
-    <article class="stat"><p class="stat-label">passaggio più vicino</p><p class="stat-value" id="s-closest">—</p><p class="stat-sub" id="s-closest-sub">&nbsp;</p></article>
-    <article class="stat"><p class="stat-label">il più grande</p><p class="stat-value" id="s-largest">—</p><p class="stat-sub" id="s-largest-sub">&nbsp;</p></article>
-    <article class="stat"><p class="stat-label">il più veloce</p><p class="stat-value" id="s-fastest">—</p><p class="stat-sub" id="s-fastest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Asteroidi in arrivo</p><p class="stat-value" id="s-total">—</p><p class="stat-sub" id="s-total-sub">&nbsp;</p></article>
+    <article class="stat hazard"><p class="stat-label">Potenzialmente pericolosi</p><p class="stat-value" id="s-hazard">—</p><p class="stat-sub" id="s-hazard-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Passaggio più vicino</p><p class="stat-value" id="s-closest">—</p><p class="stat-sub" id="s-closest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Il più grande</p><p class="stat-value" id="s-largest">—</p><p class="stat-sub" id="s-largest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Il più veloce</p><p class="stat-value" id="s-fastest">—</p><p class="stat-sub" id="s-fastest-sub">&nbsp;</p></article>
   </section>
 
-  <section class="card">
-    <div class="card-head">
-      <div>
-        <p class="section-tag">distanza di passaggio</p>
-        <h2>Quanto passano vicino</h2>
+  <!-- ============ LEGEND ============ -->
+  <section class="panel" id="legenda">
+    <p class="kicker">Come leggere i dati</p>
+    <h2>Legenda</h2>
+
+    <div class="legend-grid">
+      <div class="legend-block">
+        <h3>La mappa 3D</h3>
+        <ul class="key-list">
+          <li><span class="key-ico"><i class="ico-earth"></i></span><div><strong>Terra al centro</strong><p>Tutto è disposto attorno al nostro pianeta. Le dimensioni di Terra e asteroidi sono ingrandite per renderli visibili: non sono in scala con le distanze.</p></div></li>
+          <li><span class="key-ico"><i class="ico-moonring"></i></span><div><strong>Anello viola = orbita della Luna</strong><p>Distanza Terra–Luna, circa 384.400 km (1 LD). Un asteroide dentro questo anello passa più vicino della Luna.</p></div></li>
+          <li><span class="key-ico"><i class="ico-guides"></i></span><div><strong>Cerchi guida: 10 e 100 LD</strong><p>La distanza dal centro è in <em>scala logaritmica</em>: ogni cerchio è 10 volte più lontano del precedente, così si vedono sia i passaggi ravvicinati sia quelli lontani.</p></div></li>
+          <li><span class="key-ico"><i class="ico-clock"></i></span><div><strong>Angolo = giorno del passaggio</strong><p>La mappa funziona come un orologio della settimana: si parte dall'alto (primo giorno) e si gira in senso orario fino al settimo giorno.</p></div></li>
+          <li><span class="key-ico"><i class="ico-size"></i></span><div><strong>Grandezza = diametro stimato</strong><p>Più grande è la roccia nella mappa, più è grande l'asteroide.</p></div></li>
+          <li><span class="key-ico"><i class="ico-trail"></i></span><div><strong>Scia = velocità</strong><p>Più è lunga la scia luminosa, più l'asteroide è veloce rispetto alla Terra.</p></div></li>
+          <li><span class="key-ico"><i class="ico-hz"></i></span><div><strong>Rosso con alone = potenzialmente pericoloso</strong><p>Classificazione ufficiale NASA (PHA). In azzurro-grigio gli altri.</p></div></li>
+        </ul>
       </div>
-      <ul class="legend" aria-label="Legenda">
+
+      <div class="legend-block">
+        <h3>Glossario</h3>
+        <dl class="glossary">
+          <dt>LD · distanza lunare</dt>
+          <dd>Unità usata dagli astronomi per i passaggi ravvicinati: 1 LD = distanza media Terra–Luna ≈ 384.400 km. "5 LD" vuol dire cinque volte più lontano della Luna.</dd>
+          <dt>Distanza minima</dt>
+          <dd>Il punto più vicino alla Terra durante il passaggio (dal centro della Terra), con data e ora in cui avviene, mostrate nel tuo fuso orario.</dd>
+          <dt>Diametro stimato (min–max)</dt>
+          <dd>Gli asteroidi sono puntini di luce: il diametro si ricava dalla luminosità (magnitudine assoluta H). Non sapendo quanto la superficie riflette la luce, la NASA fornisce un intervallo: il valore reale sta nel mezzo.</dd>
+          <dt>Velocità relativa</dt>
+          <dd>Quanto va veloce l'asteroide rispetto alla Terra al momento del passaggio, in km al secondo. 20 km/s sono 72.000 km/h.</dd>
+          <dt>Potenzialmente pericoloso (PHA)</dt>
+          <dd>Un asteroide più grande di circa 140 m la cui orbita si avvicina a meno di 0,05 UA (≈ 7,5 milioni di km, ≈ 19,5 LD) da quella terrestre. <strong>Non significa che colpirà la Terra</strong>: indica che va tenuto d'occhio nel lungo periodo.</dd>
+          <dt>Sentry</dt>
+          <dd>Sistema automatico del JPL che calcola le probabilità d'impatto nei prossimi 100 anni. Il badge <span class="tag sentry">Sentry</span> indica che l'oggetto è nella sua lista di monitoraggio (quasi sempre con probabilità minime).</dd>
+        </dl>
+      </div>
+
+      <div class="legend-block full">
+        <h3>Per capire le dimensioni</h3>
+        <div class="size-scale" id="size-scale"></div>
+        <p class="note">Confronto su scala logaritmica. I punti colorati sono gli asteroidi della settimana selezionata.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2D CHART ============ -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="kicker">Vista 2D</p>
+        <h2>Quando e quanto vicino</h2>
+      </div>
+      <ul class="legend" aria-label="Legenda grafico">
         <li><span class="swatch safe"></span>non pericoloso</li>
         <li><span class="swatch hz"></span>potenzialmente pericoloso</li>
-        <li class="dim">dimensione punto = diametro · linea tratteggiata = Luna</li>
+        <li class="dim">punto = diametro · tratteggio = Luna</li>
       </ul>
     </div>
     <div class="chart-wrap" id="chart-wrap">
@@ -83,25 +150,26 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-head">
+  <!-- ============ TABLE ============ -->
+  <section class="panel" id="elenco">
+    <div class="panel-head">
       <div>
-        <p class="section-tag">elenco completo</p>
-        <h2>Tutti i passaggi <span class="dim mono" id="row-count"></span></h2>
+        <p class="kicker">Elenco completo</p>
+        <h2>Tutti i passaggi <span class="dim" id="row-count"></span></h2>
       </div>
-      <p class="dim small">Clicca sulle intestazioni per ordinare</p>
+      <p class="dim small">Clicca un'intestazione per ordinare, una riga per vederla in 3D</p>
     </div>
     <div class="table-wrap">
       <table id="neo-table">
         <thead>
           <tr>
-            <th data-key="name">nome</th>
-            <th data-key="time">data (ora locale)</th>
-            <th data-key="diam" class="num">diametro (m)</th>
-            <th data-key="speed" class="num">velocità (km/s)</th>
-            <th data-key="ld" class="num">distanza (LD)</th>
-            <th data-key="km" class="num">distanza (km)</th>
-            <th data-key="hazard">rischio</th>
+            <th data-key="name">Nome</th>
+            <th data-key="time">Data e ora</th>
+            <th data-key="diam" class="num">Diametro (m)</th>
+            <th data-key="speed" class="num">Velocità (km/s)</th>
+            <th data-key="ld" class="num">Distanza (LD)</th>
+            <th data-key="km" class="num">Distanza (km)</th>
+            <th data-key="hazard">Rischio</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -111,9 +179,10 @@
 </main>
 
 <footer>
-  <p class="mono">Dati: <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> (JPL CNEOS) · LD = distanza Terra–Luna, ~384.400 km · Realizzato da <a href="https://davidebasili.github.io">Davide Basili</a></p>
+  <p>Dati: <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> · JPL CNEOS · 3D con <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></p>
+  <p>Progetto di <a href="https://davidebasili.github.io">Davide Basili</a> · non affiliato alla NASA</p>
 </footer>
 
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
