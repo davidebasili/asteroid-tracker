@@ -1,4 +1,4 @@
-/* NEO Tracker — near-Earth asteroids from NASA NeoWs.
+/* NEO Tracker - near-Earth asteroids from NASA NeoWs.
  * Vanilla JS modules, no build step. Data: https://api.nasa.gov (NeoWs feed endpoint).
  */
 import { createScene } from './scene.js';
@@ -77,9 +77,9 @@ function sizeCompare(d) {
   let best = refs[0];
   for (const r of refs) if (Math.abs(Math.log(d / r.m)) < Math.abs(Math.log(d / best.m))) best = r;
   const ratio = d / best.m;
-  if (ratio > 1.3) return `≈ ${nf1.format(ratio)} volte ${best.name}`;
-  if (ratio < 0.77) return `≈ ${nf0.format(ratio * 100)}% di ${best.name}`;
-  return `≈ grande come ${best.name}`;
+  if (ratio > 1.3) return `circa ${nf1.format(ratio)} volte ${best.name}`;
+  if (ratio < 0.77) return `circa ${nf0.format(ratio * 100)}% di ${best.name}`;
+  return `circa grande come ${best.name}`;
 }
 
 /* ---------- data ---------- */
@@ -144,7 +144,7 @@ const scene = createScene($('scene'), {
   onSelect: (id) => select(id, { from: 'scene' }),
   onHover: (id) => {
     const r = state.byId.get(id);
-    return r ? `<strong>${esc(r.name)}</strong><span>${fmtLD(r.ld)} LD · ~${nf0.format(r.diam)} m · ${nf1.format(r.speed)} km/s</span>` : '';
+    return r ? `<strong>${esc(r.name)}</strong><span>${fmtLD(r.ld)} LD, ~${nf0.format(r.diam)} m, ${nf1.format(r.speed)} km/s</span>` : '';
   },
 });
 if (!scene) $('scene-fallback').hidden = false;
@@ -166,9 +166,9 @@ function pickLabels() {
   const picks = [];
   if (vis.length) {
     const c = vis.reduce((a, b) => (b.ld < a.ld ? b : a));
-    picks.push({ id: c.id, text: `${c.name} · il più vicino`, cls: c.hazard ? 'hz' : '' });
+    picks.push({ id: c.id, text: `${c.name} (il più vicino)`, cls: c.hazard ? 'hz' : '' });
     const big = vis.reduce((a, b) => (b.diam > a.diam ? b : a));
-    if (big !== c) picks.push({ id: big.id, text: `${big.name} · il più grande`, cls: big.hazard ? 'hz' : '' });
+    if (big !== c) picks.push({ id: big.id, text: `${big.name} (il più grande)`, cls: big.hazard ? 'hz' : '' });
   }
   return picks;
 }
@@ -177,7 +177,7 @@ function pickLabels() {
 function renderHud() {
   const r = state.byId.get(state.selected);
   if (!r) {
-    el.hud.innerHTML = `<p class="hud-empty">${state.loading ? 'Caricamento dati NASA…' : 'Seleziona un asteroide nella mappa o nell\'elenco.'}</p>`;
+    el.hud.innerHTML = `<p class="hud-empty">${state.loading ? 'Caricamento dati NASA...' : 'Seleziona un asteroide nella mappa o nell\'elenco.'}</p>`;
     return;
   }
   const kmh = r.speed * 3600;
@@ -192,22 +192,22 @@ function renderHud() {
     <div class="hud-grid">
       <div class="hud-cell wide">
         <p class="hud-k">Distanza minima</p>
-        <p class="hud-v">${fmtLD(r.ld)} <small>LD</small> · ${nf0.format(r.km)} <small>km</small></p>
+        <p class="hud-v">${fmtLD(r.ld)} <small>LD</small> <small>(${nf0.format(r.km)} km)</small></p>
         <p class="hud-x">${closer}</p>
         <div class="hud-bar${r.hazard ? ' hz' : ''}" aria-hidden="true"><i></i><b title="Luna"></b></div>
       </div>
       <div class="hud-cell">
         <p class="hud-k">Diametro</p>
-        <p class="hud-v">${nf0.format(r.dMin)}–${nf0.format(r.dMax)} <small>m</small></p>
+        <p class="hud-v">${nf0.format(r.dMin)}-${nf0.format(r.dMax)} <small>m</small></p>
         <p class="hud-x">${esc(sizeCompare(r.diam))}</p>
       </div>
       <div class="hud-cell">
         <p class="hud-k">Velocità</p>
         <p class="hud-v">${nf1.format(r.speed)} <small>km/s</small></p>
-        <p class="hud-x">${nf0.format(kmh)} km/h · Roma–Milano in ${nf0.format(romaMilano)} s</p>
+        <p class="hud-x">${nf0.format(kmh)} km/h, Roma-Milano in ${nf0.format(romaMilano)} s</p>
       </div>
     </div>
-    <div class="hud-links"><a class="hud-link" href="#orbita">Orbita e perché ${r.hazard ? 'è' : 'non è'} pericoloso ↓</a><a class="hud-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">JPL ↗</a></div>`;
+    <div class="hud-links"><a class="hud-link" href="#orbita">Orbita e perché ${r.hazard ? 'è' : 'non è'} pericoloso</a><a class="hud-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Scheda JPL</a></div>`;
   // set widths via CSSOM (allowed by the CSP, unlike inline style attributes)
   const pct = Math.min(100, (Math.log10(1 + r.ld) / Math.log10(201)) * 100);
   el.hud.querySelector('.hud-bar i').style.width = `${pct.toFixed(1)}%`;
@@ -218,7 +218,7 @@ let orbitReq = 0;
 async function renderOrbit() {
   const body = $('orbit-body');
   const r = state.byId.get(state.selected);
-  if (!r) { body.innerHTML = `<p class="dim">${state.loading ? 'Caricamento…' : "Seleziona un asteroide nella mappa o nell'elenco."}</p>`; return; }
+  if (!r) { body.innerHTML = `<p class="dim">${state.loading ? 'Caricamento...' : "Seleziona un asteroide nella mappa o nell'elenco."}</p>`; return; }
   const req = ++orbitReq;
   $('orbit-title').textContent = `Orbita di ${r.name}`;
   body.classList.add('loading');
@@ -251,18 +251,18 @@ function setStat(id, value, sub) {
 function renderStats() {
   const rows = state.rows;
   if (!rows.length) {
-    ['s-total', 's-hazard', 's-closest', 's-largest', 's-fastest'].forEach((id) => setStat(id, '—'));
+    ['s-total', 's-hazard', 's-closest', 's-largest', 's-fastest'].forEach((id) => setStat(id, '-'));
     return;
   }
   const hz = rows.filter((r) => r.hazard);
   const closest = rows.reduce((a, b) => (b.ld < a.ld ? b : a));
   const largest = rows.reduce((a, b) => (b.diam > a.diam ? b : a));
   const fastest = rows.reduce((a, b) => (b.speed > a.speed ? b : a));
-  setStat('s-total', nf0.format(rows.length), `in 7 giorni · ~${nf1.format(rows.length / 7)} al giorno`);
+  setStat('s-total', nf0.format(rows.length), `in 7 giorni, circa ${nf1.format(rows.length / 7)} al giorno`);
   setStat('s-hazard', nf0.format(hz.length), hz.length ? `${Math.round((hz.length / rows.length) * 100)}% del totale` : 'nessuno questa settimana');
-  setStat('s-closest', `${fmtLD(closest.ld)} LD`, `${closest.name} · ${nf0.format(closest.km)} km`);
+  setStat('s-closest', `${fmtLD(closest.ld)} LD`, `${closest.name}, ${nf0.format(closest.km)} km`);
   setStat('s-largest', `~${nf0.format(largest.diam)} m`, `${largest.name}`);
-  setStat('s-fastest', `${nf1.format(fastest.speed)} km/s`, `${fastest.name} · ${nf0.format(fastest.speed * 3600)} km/h`);
+  setStat('s-fastest', `${nf1.format(fastest.speed)} km/s`, `${fastest.name}, ${nf0.format(fastest.speed * 3600)} km/h`);
 }
 
 /* ---------- size scale (legend) ---------- */
@@ -283,7 +283,7 @@ function renderSizeScale() {
   for (const r of state.rows) {
     const t = document.createElement('span');
     t.className = `neo-tick${r.hazard ? ' hz' : ''}`;
-    t.title = `${r.name} · ~${nf0.format(r.diam)} m`;
+    t.title = `${r.name}, circa ${nf0.format(r.diam)} m`;
     t.style.left = x(r.diam);
     frag.appendChild(t);
   }
@@ -346,7 +346,7 @@ function renderChart() {
 
   if (!all.length) {
     const e = svg('text', { class: 'empty', x: M.l + iw / 2, y: M.t + ih / 2, 'text-anchor': 'middle' }, g);
-    e.textContent = state.loading ? 'caricamento dati NASA…' : 'nessun dato';
+    e.textContent = state.loading ? 'caricamento dati NASA...' : 'nessun dato';
     return;
   }
 
@@ -384,7 +384,7 @@ function showTip(r, cx, cy, node) {
       <dt>passaggio</dt><dd>${esc(fmtDate.format(new Date(r.time)))}</dd>
       <dt>distanza</dt><dd>${fmtLD(r.ld)} LD</dd>
       <dt></dt><dd>${nf0.format(r.km)} km</dd>
-      <dt>diametro</dt><dd>${nf0.format(r.dMin)}–${nf0.format(r.dMax)} m</dd>
+      <dt>diametro</dt><dd>${nf0.format(r.dMin)}-${nf0.format(r.dMax)} m</dd>
       <dt>velocità</dt><dd>${nf1.format(r.speed)} km/s</dd>
     </dl>`;
   el.tooltip.hidden = false;
@@ -417,14 +417,14 @@ function renderTable() {
     th.setAttribute('aria-sort', th.dataset.key === key ? (dir > 0 ? 'ascending' : 'descending') : 'none');
   });
   if (!rows.length) {
-    el.tbody.innerHTML = `<tr class="empty-row"><td colspan="7">${state.loading ? 'Caricamento…' : 'Nessun asteroide corrisponde ai filtri.'}</td></tr>`;
+    el.tbody.innerHTML = `<tr class="empty-row"><td colspan="7">${state.loading ? 'Caricamento...' : 'Nessun asteroide corrisponde ai filtri.'}</td></tr>`;
     return;
   }
   el.tbody.innerHTML = rows.map((r) => `
     <tr data-id="${esc(r.id)}" class="${r.hazard ? 'hz-row' : ''}${r.id === state.selected ? ' selected' : ''}" tabindex="0">
       <td><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a></td>
       <td>${esc(fmtDate.format(new Date(r.time)))}</td>
-      <td class="num">${nf0.format(r.dMin)}–${nf0.format(r.dMax)}</td>
+      <td class="num">${nf0.format(r.dMin)}-${nf0.format(r.dMax)}</td>
       <td class="num">${nf1.format(r.speed)}</td>
       <td class="num">${fmtLD(r.ld)}</td>
       <td class="num">${nf0.format(r.km)}</td>
@@ -478,7 +478,7 @@ async function load() {
   el.start.value = state.start;
   el.endLabel.textContent = `al ${fmtShort.format(new Date(addDays(state.start, 6) + 'T12:00'))}`;
   [el.prev, el.next, el.today].forEach((b) => (b.disabled = true));
-  setStatus('', 'caricamento…');
+  setStatus('', 'caricamento...');
   showError('');
   renderAll();
   try {
@@ -487,7 +487,7 @@ async function load() {
     state.rows = normalize(data);
     state.byId = new Map(state.rows.map((r) => [r.id, r]));
     const now = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    setStatus('live', `live · ${fromCache ? 'in cache' : 'aggiornato'} ${now}`);
+    setStatus('live', `live, ${fromCache ? 'in cache' : 'aggiornato'} ${now}`);
   } catch (err) {
     if (id !== reqId) return;
     setStatus('err', 'offline');

@@ -12,7 +12,7 @@ const COLORS = {
   guide: new THREE.Color('#33406e'),
 };
 
-/** Miss distance (lunar distances) -> scene radius. Log scale, Moon ≈ 3.85. */
+/** Miss distance (lunar distances) -> scene radius. Log scale, Moon circa 3.85. */
 export const ldToRadius = (ld) => 1.6 + 3.2 * Math.log10(1 + Math.max(ld, 0) * 4);
 
 function hash(str) {
@@ -234,7 +234,7 @@ export function createScene(container, { onSelect, onHover } = {}) {
     labels.push(l);
     return l;
   }
-  addLabel('Luna · 1 LD', new THREE.Vector3(moonR * Math.cos(0.5), 0, moonR * Math.sin(0.5)), 'moon');
+  addLabel('Luna, 1 LD', new THREE.Vector3(moonR * Math.cos(0.5), 0, moonR * Math.sin(0.5)), 'moon');
   addLabel('10 LD', new THREE.Vector3(0, 0, r10), 'guide');
   addLabel('100 LD', new THREE.Vector3(0, 0, r100), 'guide');
   let dayLabels = [];

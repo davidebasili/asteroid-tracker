@@ -1,80 +1,66 @@
-# ☄️ NEO Tracker — asteroidi vicini alla Terra in 3D
+# NEO Tracker
 
-Mappa 3D e dashboard web che mostrano **in tempo reale** tutti gli asteroidi che passano vicino alla Terra nei prossimi 7 giorni, usando l'API pubblica **NASA NeoWs** (Near Earth Object Web Service).
+Una mappa 3D degli asteroidi che passano vicino alla Terra nei prossimi 7 giorni, con i dati in tempo reale dell'API NeoWs della NASA.
 
-Per ogni oggetto: **dimensione stimata, velocità, distanza minima di passaggio** e se la NASA lo classifica come **potenzialmente pericoloso** (PHA).
-
-🔗 **Demo live:** https://davidebasili.github.io/asteroid-tracker/
+Demo: https://davidebasili.github.io/asteroid-tracker/
 
 ![Mappa 3D degli asteroidi](docs/screenshot.jpg)
 
-## Funzionalità
+## Cosa fa
 
-- **Mappa 3D interattiva** (three.js): la Terra al centro, l'orbita della Luna e ogni asteroide della settimana disposto come su un orologio. Angolo = giorno del passaggio, distanza dal centro = distanza minima (scala logaritmica), grandezza = diametro, scia = velocità, alone rosso pulsante = potenzialmente pericoloso. Si ruota col mouse/touch, si clicca un asteroide per i dettagli
-- **Traiettoria e rischio** per l'asteroide selezionato (endpoint `neo/{id}`): orbita attorno al Sole disegnata dagli elementi orbitali JPL con le posizioni di oggi di Terra e asteroide (equazione di Keplero), famiglia orbitale, periodo, perielio/afelio, inclinazione, eccentricità, precisione dell'orbita
-- **Perché è (o non è) pericoloso**: verifica dei due criteri NASA sui dati reali (MOID ≤ 0,05 UA e H ≤ 22), passaggi ravvicinati 1900–2200 su una timeline e stima ipotetica dell'energia d'impatto
-- **Pannello dettagli** per l'asteroide selezionato, con confronti concreti ("grande come la Torre di Pisa", "Roma–Milano in 30 secondi")
-- **Legenda completa e glossario**: come leggere la mappa, cos'è una distanza lunare, perché il diametro è un intervallo, cosa vuol dire "potenzialmente pericoloso" e cos'è Sentry
-- **Scala delle dimensioni** con oggetti reali (auto, autobus, campo da calcio, Torre Eiffel…) e gli asteroidi della settimana
-- **Dati live** dall'endpoint `feed` di NeoWs: settimana corrente o qualsiasi altra (← / →, date picker)
-- **5 indicatori chiave**, **vista 2D** (data vs distanza) e **tabella** ordinabile con ricerca e filtro "solo pericolosi"; cliccando una riga si evidenzia l'asteroide in 3D
-- **Cache** in `localStorage` (1 ora) per rispettare i limiti dell'API, gestione errori chiara
-- Responsive, navigabile da tastiera, rispetta `prefers-reduced-motion`, palette verificata per daltonismo
+La pagina scarica i passaggi ravvicinati della settimana e li mostra in tre modi: una scena 3D, un grafico 2D e una tabella.
+
+Nella scena 3D la Terra è al centro e gli asteroidi sono disposti come su un orologio: l'angolo indica il giorno del passaggio, la distanza dal centro quanto passano vicino (in scala logaritmica, così si vedono sia quelli vicini sia quelli lontani). La grandezza della roccia dipende dal diametro e la scia dalla velocità. Quelli che la NASA classifica come potenzialmente pericolosi sono in rosso.
+
+Cliccando un asteroide si apre un pannello con distanza, diametro e velocità, e più sotto la sezione "Traiettoria e rischio":
+
+- l'orbita attorno al Sole calcolata dagli elementi orbitali del JPL, con la posizione di oggi della Terra e dell'asteroide
+- i due criteri che la NASA usa per dire se un asteroide è pericoloso (distanza minima tra le orbite e magnitudine assoluta), controllati sui suoi dati
+- famiglia orbitale, periodo, perielio, afelio, inclinazione, eccentricità
+- i passaggi vicino alla Terra dal 1900 al 2200
+- una stima ipotetica dell'energia in caso di impatto
+
+C'è anche una legenda con glossario, per chi non ha mai sentito parlare di distanze lunari o di MOID, e una scala che confronta le dimensioni degli asteroidi con oggetti conosciuti.
 
 ![Orbita e rischio](docs/screenshot-orbit.jpg)
 
-![Legenda e indicatori](docs/screenshot-legend.jpg)
+## Tecnologie
 
-## Stack
+- HTML, CSS e JavaScript senza framework né build
+- three.js per la scena 3D, con shader scritti a mano per la Terra e l'atmosfera
+- SVG generato da JavaScript per i grafici 2D e il diagramma dell'orbita
+- NASA NeoWs (endpoint `feed` per la settimana e `neo/{id}` per i dettagli di un asteroide)
+- GitHub Pages per l'hosting
 
-| | |
-|---|---|
-| Frontend | HTML5, CSS3, JavaScript ES modules vanilla |
-| 3D | [three.js](https://threejs.org) r170 (vendorizzato in `vendor/`), shader GLSL procedurali per Terra e atmosfera |
-| Dati | [NASA NeoWs API](https://api.nasa.gov) — REST/JSON |
-| Grafico 2D | SVG generato via DOM API, nessuna libreria |
-| Hosting | GitHub Pages (sito statico, zero build) |
+Le risposte dell'API vengono salvate in `localStorage` per un'ora (un giorno per i dettagli orbitali), così da non sprecare richieste.
 
 ## Sicurezza e privacy
 
-- **Content Security Policy** restrittiva: script, stili e font solo dal sito stesso; le uniche chiamate di rete consentite sono verso `api.nasa.gov`
-- I dati ricevuti dall'API vengono sempre **escapati** prima di entrare nel DOM e i link esterni sono validati (`https://` soltanto), con `rel="noopener noreferrer"`
-- **Nessun cookie, nessun tracker, nessun servizio di terze parti**: font (Space Grotesk / Space Mono, licenza OFL) e three.js sono ospitati nel repository, quindi l'IP dei visitatori non viene inviato a Google o a CDN esterne (GDPR)
-- HTTPS fornito da GitHub Pages; nessun dato personale raccolto
-
-## Cosa dimostra
-
-- Consumo di una **API REST** reale, parsing e normalizzazione di **JSON annidato**
-- **Grafica 3D in tempo reale** nel browser: scena, luci, geometrie procedurali, shader, raycasting per il picking, overlay HTML proiettati
-- **Data visualization**: codifiche visive ragionate (scala log, dimensione, colore + forma), legenda e accessibilità
-- Gestione di stato, filtri e ordinamento senza framework, attenzione a sicurezza e performance (render in pausa fuori schermo)
+Il sito non usa cookie né tracker. Font e three.js sono inclusi nel repository invece di essere caricati da Google Fonts o da una CDN, quindi l'indirizzo IP di chi visita non viene inviato a terzi. Una Content Security Policy limita script, stili e font al sito stesso e permette chiamate di rete solo verso `api.nasa.gov`. I testi che arrivano dall'API vengono sempre escapati prima di finire nella pagina.
 
 ## Avvio in locale
 
 ```bash
 git clone https://github.com/davidebasili/asteroid-tracker.git
 cd asteroid-tracker
-python3 -m http.server 8000   # oppure: npx serve
-# apri http://localhost:8000
+python3 -m http.server 8000
 ```
 
-> Serve un server locale perché il sito usa i moduli ES (non funziona aprendo `index.html` con doppio clic).
+Poi apri http://localhost:8000. Serve un server perché la pagina usa i moduli ES, quindi aprire `index.html` con un doppio clic non basta.
 
-### Chiave API
+La chiave API è nella costante `API_KEY` in `app.js`. Se viene limitata, il sito passa alla `DEMO_KEY` pubblica della NASA. Se fai un fork, metti la tua (si richiede gratis su api.nasa.gov).
 
-La chiave è nella costante `API_KEY` in `app.js` (chiave gratuita di [api.nasa.gov](https://api.nasa.gov), 1000 richieste/ora, più la cache di 1 ora). Se viene limitata, il sito ripiega automaticamente sulla `DEMO_KEY` pubblica. Per un fork, sostituiscila con la tua. Una chiave NASA è pensata per l'uso lato client e dà accesso solo a dati pubblici.
+## Struttura
 
-## Come funziona
-
-1. `fetchWeek()` chiama `GET /neo/rest/v1/feed?start_date=…&end_date=…` (massimo 7 giorni per richiesta)
-2. `normalize()` appiattisce la risposta (raggruppata per giorno) in una riga per passaggio: diametro medio, velocità km/s, distanza in km e in LD
-3. `scene.js` posiziona ogni asteroide: angolo = istante del passaggio nella settimana, raggio = `1,6 + 3,2·log10(1 + 4·LD)`, scala ∝ √diametro, scia ∝ velocità
-4. `renderStats()`, `renderChart()`, `renderTable()` e il pannello dettagli completano la dashboard; filtri e selezione sono sincronizzati tra 3D, grafico e tabella
-
-**LD** = distanza lunare, ~384.400 km. Un asteroide è "potenzialmente pericoloso" quando supera ~140 m di diametro e la sua orbita si avvicina a meno di 0,05 UA (~19,5 LD) da quella terrestre: non significa che colpirà la Terra.
+- `app.js`: caricamento dati, indicatori, grafico 2D, tabella, filtri
+- `scene.js`: scena 3D
+- `orbit.js`: sezione traiettoria e rischio (meccanica orbitale, criteri di pericolosità, passaggi)
+- `style.css`, `index.html`
+- `vendor/`: three.js e OrbitControls
+- `fonts/`: Space Grotesk e Space Mono (licenza OFL)
 
 ## Autore
 
-**Davide Basili** — sviluppatore full-stack (frontend, backend e infrastruttura) · [davidebasili.github.io](https://davidebasili.github.io)
+Davide Basili, sviluppatore full-stack. Portfolio: https://davidebasili.github.io
 
-Dati forniti da NASA / JPL CNEOS. Progetto non affiliato alla NASA.
+Dati forniti da NASA e JPL CNEOS. Il progetto non è affiliato alla NASA.

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://api.nasa.gov; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEO Tracker — Asteroidi vicini alla Terra in 3D | Davide Basili</title>
+<title>NEO Tracker | Asteroidi vicini alla Terra in 3D | Davide Basili</title>
 <meta name="description" content="Mappa 3D interattiva degli asteroidi che passano vicino alla Terra questa settimana, con dati live NASA NeoWs.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☄️</text></svg>">
 <link rel="stylesheet" href="style.css">
@@ -19,9 +19,9 @@
     <a href="#orbita">Orbita e rischio</a>
     <a href="#legenda">Legenda</a>
     <a href="#elenco">Elenco</a>
-    <a href="https://github.com/davidebasili/asteroid-tracker" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://github.com/davidebasili/asteroid-tracker" target="_blank" rel="noopener">GitHub</a>
   </nav>
-  <span class="live"><span class="live-dot" id="status-dot"></span><span id="status-text">connessione…</span></span>
+  <span class="live"><span class="live-dot" id="status-dot"></span><span id="status-text">connessione...</span></span>
 </header>
 
 <main id="top">
@@ -33,7 +33,7 @@
       <p class="scene-fallback" id="scene-fallback" hidden>Il tuo browser non supporta WebGL: la vista 3D non è disponibile, ma trovi tutti i dati nel grafico e nella tabella più sotto.</p>
 
       <div class="hero-copy">
-        <p class="kicker">Dati live · NASA NeoWs</p>
+        <p class="kicker">Dati live NASA NeoWs</p>
         <h1>Chi passa vicino alla Terra <em>questa settimana</em></h1>
         <p class="sub">Ogni roccia spaziale che sfiora il nostro pianeta nei prossimi 7 giorni, nella sua posizione, con la sua grandezza e velocità. Trascina per ruotare, clicca un asteroide per i dettagli.</p>
       </div>
@@ -53,7 +53,7 @@
         <span><i class="k-dot safe"></i>non pericoloso</span>
         <span><i class="k-dot hz"></i>potenzialmente pericoloso</span>
         <span><i class="k-ring"></i>orbita della Luna</span>
-        <a href="#legenda">legenda completa ↓</a>
+        <a href="#legenda">legenda completa</a>
       </div>
     </div>
   </section>
@@ -66,12 +66,12 @@
         <span>dal</span>
         <input type="date" id="start-date">
       </label>
-      <span class="range-to" id="end-date-label">al …</span>
+      <span class="range-to" id="end-date-label">al ...</span>
       <button class="pill-btn" id="next-week" aria-label="Settimana successiva">→</button>
       <button class="pill-btn ghost" id="today-btn">Oggi</button>
     </div>
     <div class="filters">
-      <input type="search" id="search" placeholder="Cerca un asteroide…" autocomplete="off" aria-label="Cerca per nome">
+      <input type="search" id="search" placeholder="Cerca un asteroide..." autocomplete="off" aria-label="Cerca per nome">
       <label class="toggle"><input type="checkbox" id="only-hazard"><span class="toggle-ui"></span>Solo pericolosi</label>
     </div>
   </section>
@@ -80,11 +80,11 @@
 
   <!-- ============ STATS ============ -->
   <section class="stats" aria-live="polite">
-    <article class="stat"><p class="stat-label">Asteroidi in arrivo</p><p class="stat-value" id="s-total">—</p><p class="stat-sub" id="s-total-sub">&nbsp;</p></article>
-    <article class="stat hazard"><p class="stat-label">Potenzialmente pericolosi</p><p class="stat-value" id="s-hazard">—</p><p class="stat-sub" id="s-hazard-sub">&nbsp;</p></article>
-    <article class="stat"><p class="stat-label">Passaggio più vicino</p><p class="stat-value" id="s-closest">—</p><p class="stat-sub" id="s-closest-sub">&nbsp;</p></article>
-    <article class="stat"><p class="stat-label">Il più grande</p><p class="stat-value" id="s-largest">—</p><p class="stat-sub" id="s-largest-sub">&nbsp;</p></article>
-    <article class="stat"><p class="stat-label">Il più veloce</p><p class="stat-value" id="s-fastest">—</p><p class="stat-sub" id="s-fastest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Asteroidi in arrivo</p><p class="stat-value" id="s-total">-</p><p class="stat-sub" id="s-total-sub">&nbsp;</p></article>
+    <article class="stat hazard"><p class="stat-label">Potenzialmente pericolosi</p><p class="stat-value" id="s-hazard">-</p><p class="stat-sub" id="s-hazard-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Passaggio più vicino</p><p class="stat-value" id="s-closest">-</p><p class="stat-sub" id="s-closest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Il più grande</p><p class="stat-value" id="s-largest">-</p><p class="stat-sub" id="s-largest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">Il più veloce</p><p class="stat-value" id="s-fastest">-</p><p class="stat-sub" id="s-fastest-sub">&nbsp;</p></article>
   </section>
 
   <!-- ============ ORBIT & RISK ============ -->
@@ -94,7 +94,7 @@
         <p class="kicker">Traiettoria e rischio</p>
         <h2 id="orbit-title">Orbita dell'asteroide selezionato</h2>
       </div>
-      <p class="dim small">Dati orbitali JPL · cambia selezionando un altro asteroide</p>
+      <p class="dim small">Dati orbitali JPL, cambiano selezionando un altro asteroide</p>
     </div>
     <div id="orbit-body" class="orbit-body"><p class="dim">Seleziona un asteroide nella mappa o nell'elenco.</p></div>
   </section>
@@ -109,7 +109,7 @@
         <h3>La mappa 3D</h3>
         <ul class="key-list">
           <li><span class="key-ico"><i class="ico-earth"></i></span><div><strong>Terra al centro</strong><p>Tutto è disposto attorno al nostro pianeta. Le dimensioni di Terra e asteroidi sono ingrandite per renderli visibili: non sono in scala con le distanze.</p></div></li>
-          <li><span class="key-ico"><i class="ico-moonring"></i></span><div><strong>Anello viola = orbita della Luna</strong><p>Distanza Terra–Luna, circa 384.400 km (1 LD). Un asteroide dentro questo anello passa più vicino della Luna.</p></div></li>
+          <li><span class="key-ico"><i class="ico-moonring"></i></span><div><strong>Anello viola = orbita della Luna</strong><p>Distanza Terra-Luna, circa 384.400 km (1 LD). Un asteroide dentro questo anello passa più vicino della Luna.</p></div></li>
           <li><span class="key-ico"><i class="ico-guides"></i></span><div><strong>Cerchi guida: 10 e 100 LD</strong><p>La distanza dal centro è in <em>scala logaritmica</em>: ogni cerchio è 10 volte più lontano del precedente, così si vedono sia i passaggi ravvicinati sia quelli lontani.</p></div></li>
           <li><span class="key-ico"><i class="ico-clock"></i></span><div><strong>Angolo = giorno del passaggio</strong><p>La mappa funziona come un orologio della settimana: si parte dall'alto (primo giorno) e si gira in senso orario fino al settimo giorno.</p></div></li>
           <li><span class="key-ico"><i class="ico-size"></i></span><div><strong>Grandezza = diametro stimato</strong><p>Più grande è la roccia nella mappa, più è grande l'asteroide.</p></div></li>
@@ -121,20 +121,20 @@
       <div class="legend-block">
         <h3>Glossario</h3>
         <dl class="glossary">
-          <dt>LD · distanza lunare</dt>
-          <dd>Unità usata dagli astronomi per i passaggi ravvicinati: 1 LD = distanza media Terra–Luna ≈ 384.400 km. "5 LD" vuol dire cinque volte più lontano della Luna.</dd>
+          <dt>LD (distanza lunare)</dt>
+          <dd>Unità usata dagli astronomi per i passaggi ravvicinati: 1 LD = distanza media Terra-Luna circa 384.400 km. "5 LD" vuol dire cinque volte più lontano della Luna.</dd>
           <dt>Distanza minima</dt>
           <dd>Il punto più vicino alla Terra durante il passaggio (dal centro della Terra), con data e ora in cui avviene, mostrate nel tuo fuso orario.</dd>
-          <dt>Diametro stimato (min–max)</dt>
+          <dt>Diametro stimato (min-max)</dt>
           <dd>Gli asteroidi sono puntini di luce: il diametro si ricava dalla luminosità (magnitudine assoluta H). Non sapendo quanto la superficie riflette la luce, la NASA fornisce un intervallo: il valore reale sta nel mezzo.</dd>
           <dt>Velocità relativa</dt>
           <dd>Quanto va veloce l'asteroide rispetto alla Terra al momento del passaggio, in km al secondo. 20 km/s sono 72.000 km/h.</dd>
           <dt>Potenzialmente pericoloso (PHA)</dt>
-          <dd>Un asteroide più grande di circa 140 m la cui orbita si avvicina a meno di 0,05 UA (≈ 7,5 milioni di km, ≈ 19,5 LD) da quella terrestre. <strong>Non significa che colpirà la Terra</strong>: indica che va tenuto d'occhio nel lungo periodo.</dd>
-          <dt>MOID · distanza minima tra le orbite</dt>
+          <dd>Un asteroide più grande di circa 140 m la cui orbita si avvicina a meno di 0,05 UA (circa 7,5 milioni di km, circa 19,5 LD) da quella terrestre. <strong>Non significa che colpirà la Terra</strong>: indica che va tenuto d'occhio nel lungo periodo.</dd>
+          <dt>MOID (distanza minima tra le orbite)</dt>
           <dd>La distanza più piccola possibile tra l'orbita dell'asteroide e quella della Terra, indipendentemente da dove si trovino i due corpi. È il numero chiave per capire se un incontro ravvicinato è anche solo possibile.</dd>
-          <dt>UA · unità astronomica</dt>
-          <dd>Distanza media Terra–Sole, ≈ 149,6 milioni di km (≈ 389 LD). Si usa per descrivere le orbite attorno al Sole.</dd>
+          <dt>UA (unità astronomica)</dt>
+          <dd>Distanza media Terra-Sole, circa 149,6 milioni di km (circa 389 LD). Si usa per descrivere le orbite attorno al Sole.</dd>
           <dt>Famiglia orbitale (Apollo, Aten, Amor, Atira)</dt>
           <dd>Gruppi di asteroidi vicini alla Terra in base a come la loro orbita si rapporta a quella terrestre: Apollo e Aten la incrociano, Amor la sfiorano dall'esterno, Atira restano sempre all'interno.</dd>
           <dt>Magnitudine assoluta (H)</dt>
@@ -162,7 +162,7 @@
       <ul class="legend" aria-label="Legenda grafico">
         <li><span class="swatch safe"></span>non pericoloso</li>
         <li><span class="swatch hz"></span>potenzialmente pericoloso</li>
-        <li class="dim">punto = diametro · tratteggio = Luna</li>
+        <li class="dim">punto = diametro, tratteggio = Luna</li>
       </ul>
     </div>
     <div class="chart-wrap" id="chart-wrap">
@@ -200,8 +200,8 @@
 </main>
 
 <footer>
-  <p>Dati: <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> · JPL CNEOS · 3D con <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></p>
-  <p>Progetto di <a href="https://davidebasili.github.io">Davide Basili</a> · non affiliato alla NASA</p>
+  <p>Dati: <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> e JPL CNEOS, 3D con <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></p>
+  <p>Progetto di <a href="https://davidebasili.github.io">Davide Basili</a>. Non affiliato alla NASA</p>
 </footer>
 
 <script type="module" src="app.js"></script>

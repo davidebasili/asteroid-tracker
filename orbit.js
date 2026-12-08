@@ -1,5 +1,5 @@
 /* Orbit & risk panel: fetches the full NeoWs record of one asteroid (orbital elements +
- * every Earth close approach 1900–2200) and explains its trajectory and hazard status.
+ * every Earth close approach 1900-2200) and explains its trajectory and hazard status.
  */
 
 const LOOKUP = 'https://api.nasa.gov/neo/rest/v1/neo/';
@@ -114,7 +114,7 @@ function impactEnergy(diamM, vRelKms) {
   else effect = 'Conseguenze su scala globale. Nessun asteroide noto di queste dimensioni ha probabilità significative di impatto.';
   const energy = mt >= 1 ? `${nf0.format(mt)} megatoni` : `${nf0.format(mt * 1000)} kilotoni`;
   const hiro = (mt * 1000) / 15;
-  return { energy, hiro: hiro >= 1 ? `≈ ${nf0.format(hiro)} volte la bomba di Hiroshima` : `≈ ${nf0.format(hiro * 100)}% della bomba di Hiroshima`, effect };
+  return { energy, hiro: hiro >= 1 ? `circa ${nf0.format(hiro)} volte la bomba di Hiroshima` : `circa ${nf0.format(hiro * 100)}% della bomba di Hiroshima`, effect };
 }
 
 function compareDistanceToSun(au) {
@@ -211,11 +211,11 @@ function approachesHtml(list) {
   const closest = list.reduce((a, b) => (b.ld < a.ld ? b : a), list[0]);
   const lastPast = past[past.length - 1];
   const row = (a, tag) => `<li><span class="ap-date">${esc(fmtDay.format(new Date(a.t)))}</span><span class="ap-ld">${a.ld < 10 ? nf2.format(a.ld) : nf1.format(a.ld)} LD</span>${tag ? `<span class="tag ${tag[1]}">${tag[0]}</span>` : ''}</li>`;
-  // mini timeline 1900–2200, dot closer to the baseline = closer pass (log scale)
+  // mini timeline 1900-2200, dot closer to the baseline = closer pass (log scale)
   const W = 600, H = 70, x0 = Date.UTC(1900, 0, 1), x1 = Date.UTC(2200, 0, 1);
   const X = (t) => 10 + ((t - x0) / (x1 - x0)) * (W - 20);
   const Y = (ld) => 12 + Math.min(1, Math.log10(1 + ld) / Math.log10(201)) * (H - 30);
-  const dots = list.map((a) => `<circle cx="${X(a.t).toFixed(1)}" cy="${Y(a.ld).toFixed(1)}" r="${a === closest ? 5 : 3.2}" class="tl-dot${a.t > now ? ' fut' : ''}${a === closest ? ' best' : ''}"><title>${esc(fmtDay.format(new Date(a.t)))} · ${nf1.format(a.ld)} LD</title></circle>`).join('');
+  const dots = list.map((a) => `<circle cx="${X(a.t).toFixed(1)}" cy="${Y(a.ld).toFixed(1)}" r="${a === closest ? 5 : 3.2}" class="tl-dot${a.t > now ? ' fut' : ''}${a === closest ? ' best' : ''}"><title>${esc(fmtDay.format(new Date(a.t)))}, ${nf1.format(a.ld)} LD</title></circle>`).join('');
   const years = [1900, 1950, 2000, 2050, 2100, 2150, 2200].map((y) => `<text x="${X(Date.UTC(y, 0, 1)).toFixed(1)}" y="${H - 2}" text-anchor="middle" class="o-lbl">${y}</text>`).join('');
   return `
     <svg viewBox="0 0 ${W} ${H}" class="timeline-svg" role="img" aria-label="Passaggi ravvicinati alla Terra dal 1900 al 2200">
@@ -226,7 +226,7 @@ function approachesHtml(list) {
     <p class="note">Ogni punto è un passaggio entro ~0,5 UA dalla Terra: più è in alto, più è stato vicino. La linea verticale è oggi.</p>
     <div class="ap-cols">
       <div><p class="hud-k">Prossimi passaggi</p><ul class="ap-list">${future.length ? future.map((a) => row(a)).join('') : '<li class="dim">Nessun altro passaggio ravvicinato calcolato fino al 2200</li>'}</ul></div>
-      <div><p class="hud-k">Record</p><ul class="ap-list">${closest ? row(closest, ['più vicino 1900–2200', 'sentry']) : ''}${lastPast ? row(lastPast, ['ultimo passato', '']) : ''}</ul></div>
+      <div><p class="hud-k">Record</p><ul class="ap-list">${closest ? row(closest, ['più vicino 1900-2200', 'sentry']) : ''}${lastPast ? row(lastPast, ['ultimo passato', '']) : ''}</ul></div>
     </div>`;
 }
 
@@ -254,7 +254,7 @@ export function renderOrbitPanel(root, row, d) {
         <div class="risk-card${row.hazard ? ' hz' : ''}">
           <h3>Perché ${row.hazard ? 'è' : 'non è'} considerato pericoloso</h3>
           <ul class="criteria">
-            <li class="${moidOk ? 'yes' : 'no'}"><span class="crit-ico">${moidOk ? '✓' : '✗'}</span><div><strong>Orbita vicina a quella terrestre</strong><p>La distanza minima tra le due orbite (MOID) è ${Number.isFinite(o.moid) ? `${nf3.format(o.moid)} UA, cioè ${nf1.format(o.moid * AU_LD)} LD (${nf0.format(o.moid * AU_KM)} km)` : 'non disponibile'}. La soglia è 0,05 UA (≈ 19,5 LD).</p></div></li>
+            <li class="${moidOk ? 'yes' : 'no'}"><span class="crit-ico">${moidOk ? '✓' : '✗'}</span><div><strong>Orbita vicina a quella terrestre</strong><p>La distanza minima tra le due orbite (MOID) è ${Number.isFinite(o.moid) ? `${nf3.format(o.moid)} UA, cioè ${nf1.format(o.moid * AU_LD)} LD (${nf0.format(o.moid * AU_KM)} km)` : 'non disponibile'}. La soglia è 0,05 UA (circa 19,5 LD).</p></div></li>
             <li class="${hOk ? 'yes' : 'no'}"><span class="crit-ico">${hOk ? '✓' : '✗'}</span><div><strong>Abbastanza grande</strong><p>Magnitudine assoluta H = ${Number.isFinite(d.H) ? nf2.format(d.H) : 'n/d'}. La soglia è H ≤ 22, che corrisponde a circa 140 m di diametro (questo è ~${nf0.format(row.diam)} m).</p></div></li>
           </ul>
           <p class="verdict">${verdict}</p>
@@ -263,7 +263,7 @@ export function renderOrbitPanel(root, row, d) {
 
         <div class="facts-grid">
           <div class="hud-cell wide"><p class="hud-k">Famiglia orbitale</p><p class="hud-v">${esc(cls ? cls.name : o.cls || 'n/d')}</p><p class="hud-x">${esc(cls ? cls.text : o.clsDesc)}</p></div>
-          <div class="hud-cell"><p class="hud-k">Un giro del Sole</p><p class="hud-v">${Number.isFinite(o.period) ? `${nf0.format(o.period)} <small>giorni</small>` : 'n/d'}</p><p class="hud-x">${Number.isFinite(years) ? `≈ ${nf1.format(years)} anni terrestri` : ''}</p></div>
+          <div class="hud-cell"><p class="hud-k">Un giro del Sole</p><p class="hud-v">${Number.isFinite(o.period) ? `${nf0.format(o.period)} <small>giorni</small>` : 'n/d'}</p><p class="hud-x">${Number.isFinite(years) ? `circa ${nf1.format(years)} anni terrestri` : ''}</p></div>
           <div class="hud-cell"><p class="hud-k">Inclinazione</p><p class="hud-v">${Number.isFinite(o.i) ? `${nf1.format(o.i)}°` : 'n/d'}</p><p class="hud-x">Angolo rispetto al piano dell'orbita terrestre</p></div>
           <div class="hud-cell"><p class="hud-k">Punto più vicino al Sole</p><p class="hud-v">${Number.isFinite(o.q) ? `${nf2.format(o.q)} <small>UA</small>` : 'n/d'}</p><p class="hud-x">${Number.isFinite(o.q) ? compareDistanceToSun(o.q) : ''}</p></div>
           <div class="hud-cell"><p class="hud-k">Punto più lontano</p><p class="hud-v">${Number.isFinite(o.Q) ? `${nf2.format(o.Q)} <small>UA</small>` : 'n/d'}</p><p class="hud-x">${Number.isFinite(o.Q) ? compareDistanceToSun(o.Q) : ''}</p></div>
@@ -275,7 +275,7 @@ export function renderOrbitPanel(root, row, d) {
 
     <div class="orbit-lower">
       <div class="approaches">
-        <h3>Passaggi vicino alla Terra, 1900–2200</h3>
+        <h3>Passaggi vicino alla Terra, 1900-2200</h3>
         ${d.approaches.length ? approachesHtml(d.approaches) : '<p class="dim">Nessun dato.</p>'}
       </div>
       <div class="impact-card">
