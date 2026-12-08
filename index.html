@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEO Tracker — Asteroidi vicini alla Terra | Davide Basili</title>
+<meta name="description" content="Dashboard live degli asteroidi che passano vicino alla Terra questa settimana, con dati NASA NeoWs.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="logo" href="https://davidebasili.github.io">davide<span>@basili</span>:~$</a>
+  <div class="nav-right">
+    <span class="nav-badge"><span class="dot" id="status-dot"></span><span id="status-text">connessione…</span></span>
+    <a class="nav-link" href="https://github.com/davidebasili/asteroid-tracker" target="_blank" rel="noopener">codice ↗</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <p class="section-tag">nasa neows api</p>
+    <h1>Asteroidi vicini alla Terra, <span class="grad">questa settimana</span></h1>
+    <p class="lead">Ogni oggetto che passa vicino al nostro pianeta nei prossimi 7 giorni: quanto è grande, quanto va veloce e a che distanza passa. In rosso quelli che la NASA classifica come <strong>potenzialmente pericolosi</strong>.</p>
+
+    <div class="terminal controls" role="group" aria-label="Filtri">
+      <div class="terminal-bar"><span></span><span></span><span></span><em>neo-tracker --week</em></div>
+      <div class="terminal-body">
+        <div class="ctrl-row">
+          <button class="btn-mini" id="prev-week" aria-label="Settimana precedente">← sett.</button>
+          <label class="field"><span class="prompt">$ from</span>
+            <input type="date" id="start-date">
+          </label>
+          <span class="range-to mono" id="end-date-label">→ …</span>
+          <button class="btn-mini" id="next-week" aria-label="Settimana successiva">sett. →</button>
+          <button class="btn-mini" id="today-btn">oggi</button>
+        </div>
+        <div class="ctrl-row">
+          <label class="field grow"><span class="prompt">$ grep</span>
+            <input type="search" id="search" placeholder="nome asteroide…" autocomplete="off">
+          </label>
+          <label class="check"><input type="checkbox" id="only-hazard"> solo pericolosi</label>
+          <details class="key-box">
+            <summary class="mono">api key</summary>
+            <div class="key-inner">
+              <input type="text" id="api-key" placeholder="DEMO_KEY" spellcheck="false" autocomplete="off">
+              <button class="btn-mini" id="save-key">salva</button>
+              <p class="hint">La DEMO_KEY ha un limite di ~30 richieste/ora. Una chiave gratuita su <a href="https://api.nasa.gov" target="_blank" rel="noopener">api.nasa.gov</a> ne dà 1000. Resta solo nel tuo browser (localStorage).</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="error-box" class="error-box" hidden></section>
+
+  <section class="stats" aria-live="polite">
+    <article class="stat"><p class="stat-label">asteroidi</p><p class="stat-value" id="s-total">—</p><p class="stat-sub" id="s-total-sub">&nbsp;</p></article>
+    <article class="stat hazard"><p class="stat-label">⚠ potenz. pericolosi</p><p class="stat-value" id="s-hazard">—</p><p class="stat-sub" id="s-hazard-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">passaggio più vicino</p><p class="stat-value" id="s-closest">—</p><p class="stat-sub" id="s-closest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">il più grande</p><p class="stat-value" id="s-largest">—</p><p class="stat-sub" id="s-largest-sub">&nbsp;</p></article>
+    <article class="stat"><p class="stat-label">il più veloce</p><p class="stat-value" id="s-fastest">—</p><p class="stat-sub" id="s-fastest-sub">&nbsp;</p></article>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <p class="section-tag">distanza di passaggio</p>
+        <h2>Quanto passano vicino</h2>
+      </div>
+      <ul class="legend" aria-label="Legenda">
+        <li><span class="swatch safe"></span>non pericoloso</li>
+        <li><span class="swatch hz"></span>potenzialmente pericoloso</li>
+        <li class="dim">dimensione punto = diametro · linea tratteggiata = Luna</li>
+      </ul>
+    </div>
+    <div class="chart-wrap" id="chart-wrap">
+      <svg id="chart" role="img" aria-label="Grafico: distanza minima dalla Terra di ogni asteroide nel tempo"></svg>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <p class="section-tag">elenco completo</p>
+        <h2>Tutti i passaggi <span class="dim mono" id="row-count"></span></h2>
+      </div>
+      <p class="dim small">Clicca sulle intestazioni per ordinare</p>
+    </div>
+    <div class="table-wrap">
+      <table id="neo-table">
+        <thead>
+          <tr>
+            <th data-key="name">nome</th>
+            <th data-key="time">data (ora locale)</th>
+            <th data-key="diam" class="num">diametro (m)</th>
+            <th data-key="speed" class="num">velocità (km/s)</th>
+            <th data-key="ld" class="num">distanza (LD)</th>
+            <th data-key="km" class="num">distanza (km)</th>
+            <th data-key="hazard">rischio</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="mono">Dati: <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> (JPL CNEOS) · LD = distanza Terra–Luna, ~384.400 km · Realizzato da <a href="https://davidebasili.github.io">Davide Basili</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
