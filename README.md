@@ -11,6 +11,8 @@ Per ogni oggetto: **dimensione stimata, velocità, distanza minima di passaggio*
 ## Funzionalità
 
 - **Mappa 3D interattiva** (three.js): la Terra al centro, l'orbita della Luna e ogni asteroide della settimana disposto come su un orologio. Angolo = giorno del passaggio, distanza dal centro = distanza minima (scala logaritmica), grandezza = diametro, scia = velocità, alone rosso pulsante = potenzialmente pericoloso. Si ruota col mouse/touch, si clicca un asteroide per i dettagli
+- **Traiettoria e rischio** per l'asteroide selezionato (endpoint `neo/{id}`): orbita attorno al Sole disegnata dagli elementi orbitali JPL con le posizioni di oggi di Terra e asteroide (equazione di Keplero), famiglia orbitale, periodo, perielio/afelio, inclinazione, eccentricità, precisione dell'orbita
+- **Perché è (o non è) pericoloso**: verifica dei due criteri NASA sui dati reali (MOID ≤ 0,05 UA e H ≤ 22), passaggi ravvicinati 1900–2200 su una timeline e stima ipotetica dell'energia d'impatto
 - **Pannello dettagli** per l'asteroide selezionato, con confronti concreti ("grande come la Torre di Pisa", "Roma–Milano in 30 secondi")
 - **Legenda completa e glossario**: come leggere la mappa, cos'è una distanza lunare, perché il diametro è un intervallo, cosa vuol dire "potenzialmente pericoloso" e cos'è Sentry
 - **Scala delle dimensioni** con oggetti reali (auto, autobus, campo da calcio, Torre Eiffel…) e gli asteroidi della settimana
@@ -18,6 +20,8 @@ Per ogni oggetto: **dimensione stimata, velocità, distanza minima di passaggio*
 - **5 indicatori chiave**, **vista 2D** (data vs distanza) e **tabella** ordinabile con ricerca e filtro "solo pericolosi"; cliccando una riga si evidenzia l'asteroide in 3D
 - **Cache** in `localStorage` (1 ora) per rispettare i limiti dell'API, gestione errori chiara
 - Responsive, navigabile da tastiera, rispetta `prefers-reduced-motion`, palette verificata per daltonismo
+
+![Orbita e rischio](docs/screenshot-orbit.jpg)
 
 ![Legenda e indicatori](docs/screenshot-legend.jpg)
 

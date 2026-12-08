@@ -295,3 +295,63 @@ footer { text-align: center; padding: 30px 4% 50px; font-size: 0.8rem; color: va
   input[type="search"] { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .live-dot.on { animation: none; } html { scroll-behavior: auto; } }
+
+/* ---------- orbit & risk panel ---------- */
+.hud-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.orbit-body { transition: opacity 0.2s; }
+.orbit-body.loading { opacity: 0.45; }
+.orbit-body h3 { font-size: 1.05rem; margin-bottom: 12px; }
+.orbit-grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) 1.1fr; gap: 26px; align-items: start; }
+.orbit-figure { background: radial-gradient(circle at 50% 50%, rgba(255,179,92,0.06), transparent 60%), rgba(3,4,12,0.55); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.orbit-svg { width: 100%; height: auto; display: block; }
+.orbit-svg .o-planet { fill: none; stroke: rgba(154,163,199,0.28); stroke-dasharray: 3 5; }
+.orbit-svg .o-earth { fill: none; stroke: #3fa7e0; stroke-width: 1.5; opacity: 0.8; }
+.orbit-svg .o-path { fill: none; stroke: #c8beff; stroke-width: 2; }
+.orbit-svg .o-path.hz { stroke: var(--hz); }
+.orbit-svg .o-peri { fill: var(--muted); }
+.orbit-svg .o-earth-dot { fill: #3fa7e0; stroke: #03040c; stroke-width: 2; }
+.orbit-svg .o-ast { fill: #c8beff; stroke: #03040c; stroke-width: 2; }
+.orbit-svg .o-ast.hz { fill: var(--hz); }
+.o-lbl { fill: var(--muted); font-family: 'Space Mono', monospace; font-size: 10px; }
+.o-lbl.strong { fill: var(--text); paint-order: stroke; stroke: #03040c; stroke-width: 3px; }
+.o-lbl.moon { fill: var(--moon); }
+
+.risk-card { border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px 20px; background: rgba(63,167,224,0.05); margin-bottom: 16px; }
+.risk-card.hz { border-color: rgba(229,72,77,0.5); background: linear-gradient(180deg, var(--hz-soft), rgba(229,72,77,0.02)); }
+.criteria { list-style: none; display: grid; gap: 12px; margin-bottom: 12px; }
+.criteria li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+.criteria strong { font-size: 0.92rem; }
+.criteria p { color: var(--muted); font-size: 0.84rem; }
+.crit-ico { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; font-weight: 700; }
+.criteria .yes .crit-ico { background: rgba(229,72,77,0.18); color: #ffb3b5; border: 1px solid rgba(229,72,77,0.6); }
+.criteria .no .crit-ico { background: rgba(63,167,224,0.12); color: #9fd3f2; border: 1px solid rgba(63,167,224,0.5); }
+.verdict { font-size: 0.88rem; color: var(--text); line-height: 1.6; }
+.verdict.small { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+.facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.facts-grid .hud-cell.wide { grid-column: 1 / -1; }
+.facts-grid .hud-v { font-size: 1.05rem; }
+
+.orbit-lower { display: grid; grid-template-columns: 1.6fr 1fr; gap: 26px; margin-top: 26px; }
+.approaches, .impact-card { background: rgba(255,255,255,0.02); border: 1px solid var(--line); border-radius: 18px; padding: 20px; min-width: 0; }
+.timeline-svg { width: 100%; height: auto; display: block; }
+.tl-dot { fill: rgba(154,163,199,0.55); }
+.tl-dot.fut { fill: #c8beff; }
+.tl-dot.best { fill: var(--sun); stroke: #03040c; stroke-width: 1.5; }
+.tl-moon { stroke: var(--moon); stroke-dasharray: 4 4; opacity: 0.7; }
+.tl-now { stroke: var(--text); opacity: 0.5; }
+.ap-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.ap-list { list-style: none; display: grid; gap: 6px; margin-top: 6px; }
+.ap-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.84rem; }
+.ap-date { font-family: 'Space Mono', monospace; color: var(--text); }
+.ap-ld { color: var(--muted); font-variant-numeric: tabular-nums; }
+.impact-card { background: linear-gradient(160deg, rgba(255,179,92,0.08), rgba(255,255,255,0.02) 60%); }
+.impact-big { font-size: 1.9rem; font-weight: 700; color: var(--sun); line-height: 1.1; }
+.impact-effect { font-size: 0.88rem; margin: 12px 0 4px; }
+
+@media (max-width: 960px) {
+  .orbit-grid, .orbit-lower { grid-template-columns: 1fr; }
+  .facts-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .ap-cols { grid-template-columns: 1fr; }
+}

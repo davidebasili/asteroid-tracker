@@ -2,6 +2,7 @@
  * Vanilla JS modules, no build step. Data: https://api.nasa.gov (NeoWs feed endpoint).
  */
 import { createScene } from './scene.js';
+import { fetchNeo, renderOrbitPanel } from './orbit.js';
 
 const API = 'https://api.nasa.gov/neo/rest/v1/feed';
 // NASA api.nasa.gov key (free, public data only, 1000 req/h). It is visible to anyone in the browser by design:
@@ -206,17 +207,38 @@ function renderHud() {
         <p class="hud-x">${nf0.format(kmh)} km/h · Roma–Milano in ${nf0.format(romaMilano)} s</p>
       </div>
     </div>
-    <a class="hud-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Scheda ufficiale JPL ↗</a>`;
+    <div class="hud-links"><a class="hud-link" href="#orbita">Orbita e perché ${r.hazard ? 'è' : 'non è'} pericoloso ↓</a><a class="hud-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">JPL ↗</a></div>`;
   // set widths via CSSOM (allowed by the CSP, unlike inline style attributes)
   const pct = Math.min(100, (Math.log10(1 + r.ld) / Math.log10(201)) * 100);
   el.hud.querySelector('.hud-bar i').style.width = `${pct.toFixed(1)}%`;
   el.hud.querySelector('.hud-bar b').style.left = `${((Math.log10(2) / Math.log10(201)) * 100).toFixed(1)}%`;
 }
 
+let orbitReq = 0;
+async function renderOrbit() {
+  const body = $('orbit-body');
+  const r = state.byId.get(state.selected);
+  if (!r) { body.innerHTML = `<p class="dim">${state.loading ? 'Caricamento…' : "Seleziona un asteroide nella mappa o nell'elenco."}</p>`; return; }
+  const req = ++orbitReq;
+  $('orbit-title').textContent = `Orbita di ${r.name}`;
+  body.classList.add('loading');
+  try {
+    const d = await fetchNeo(r.id, [API_KEY, FALLBACK_KEY]);
+    if (req !== orbitReq) return;
+    renderOrbitPanel(body, r, d);
+  } catch {
+    if (req !== orbitReq) return;
+    body.innerHTML = '<p class="dim">Non è stato possibile scaricare i dati orbitali in questo momento. Riprova tra poco.</p>';
+  } finally {
+    if (req === orbitReq) body.classList.remove('loading');
+  }
+}
+
 function select(id, { from } = {}) {
   state.selected = id;
   if (from !== 'scene') scene?.select(id);
   renderHud();
+  renderOrbit();
   el.tbody.querySelectorAll('tr.selected').forEach((tr) => tr.classList.remove('selected'));
   el.tbody.querySelector(`tr[data-id="${CSS.escape(id)}"]`)?.classList.add('selected');
 }
@@ -432,6 +454,7 @@ function renderAll() {
   scene?.setData(state.rows, startMs(), (d) => fmtDay.format(d));
   renderFiltered();
   renderHud();
+  if (!state.selected) renderOrbit();
 }
 
 /* ---------- status ---------- */

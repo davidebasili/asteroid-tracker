@@ -16,6 +16,7 @@
   <a class="brand" href="#top"><span class="brand-orb"></span>NEO<span>tracker</span></a>
   <nav>
     <a href="#scena">Mappa 3D</a>
+    <a href="#orbita">Orbita e rischio</a>
     <a href="#legenda">Legenda</a>
     <a href="#elenco">Elenco</a>
     <a href="https://github.com/davidebasili/asteroid-tracker" target="_blank" rel="noopener">GitHub ↗</a>
@@ -86,6 +87,18 @@
     <article class="stat"><p class="stat-label">Il più veloce</p><p class="stat-value" id="s-fastest">—</p><p class="stat-sub" id="s-fastest-sub">&nbsp;</p></article>
   </section>
 
+  <!-- ============ ORBIT & RISK ============ -->
+  <section class="panel" id="orbita">
+    <div class="panel-head">
+      <div>
+        <p class="kicker">Traiettoria e rischio</p>
+        <h2 id="orbit-title">Orbita dell'asteroide selezionato</h2>
+      </div>
+      <p class="dim small">Dati orbitali JPL · cambia selezionando un altro asteroide</p>
+    </div>
+    <div id="orbit-body" class="orbit-body"><p class="dim">Seleziona un asteroide nella mappa o nell'elenco.</p></div>
+  </section>
+
   <!-- ============ LEGEND ============ -->
   <section class="panel" id="legenda">
     <p class="kicker">Come leggere i dati</p>
@@ -118,6 +131,14 @@
           <dd>Quanto va veloce l'asteroide rispetto alla Terra al momento del passaggio, in km al secondo. 20 km/s sono 72.000 km/h.</dd>
           <dt>Potenzialmente pericoloso (PHA)</dt>
           <dd>Un asteroide più grande di circa 140 m la cui orbita si avvicina a meno di 0,05 UA (≈ 7,5 milioni di km, ≈ 19,5 LD) da quella terrestre. <strong>Non significa che colpirà la Terra</strong>: indica che va tenuto d'occhio nel lungo periodo.</dd>
+          <dt>MOID · distanza minima tra le orbite</dt>
+          <dd>La distanza più piccola possibile tra l'orbita dell'asteroide e quella della Terra, indipendentemente da dove si trovino i due corpi. È il numero chiave per capire se un incontro ravvicinato è anche solo possibile.</dd>
+          <dt>UA · unità astronomica</dt>
+          <dd>Distanza media Terra–Sole, ≈ 149,6 milioni di km (≈ 389 LD). Si usa per descrivere le orbite attorno al Sole.</dd>
+          <dt>Famiglia orbitale (Apollo, Aten, Amor, Atira)</dt>
+          <dd>Gruppi di asteroidi vicini alla Terra in base a come la loro orbita si rapporta a quella terrestre: Apollo e Aten la incrociano, Amor la sfiorano dall'esterno, Atira restano sempre all'interno.</dd>
+          <dt>Magnitudine assoluta (H)</dt>
+          <dd>Quanto apparirebbe luminoso l'asteroide a distanza standard: più il numero è basso, più è grande. H ≤ 22 corrisponde a circa 140 m o più.</dd>
           <dt>Sentry</dt>
           <dd>Sistema automatico del JPL che calcola le probabilità d'impatto nei prossimi 100 anni. Il badge <span class="tag sentry">Sentry</span> indica che l'oggetto è nella sua lista di monitoraggio (quasi sempre con probabilità minime).</dd>
         </dl>
