@@ -129,35 +129,79 @@ function compareDistanceToSun(au) {
 
 /* ---------- render ---------- */
 function orbitSvg(o, name, hazard) {
-  const S = 360, c = S / 2;
-  const maxR = Math.max(1.7, Number.isFinite(o.Q) ? Math.min(o.Q, 6) : 1.7) * 1.08;
-  const k = (c - 16) / maxR;
+  const S = 420, c = S / 2;
+  const maxR = Math.max(1.7, Number.isFinite(o.Q) ? Math.min(o.Q, 6) : 1.7);
+  const k = (c - 70) / maxR; // leave a ring of space for the callout labels
   const P = (p) => [c + p.x * k, c - p.y * k];
+  const f = (v) => v.toFixed(1);
   const jd = jdNow();
+
   const pts = [];
-  for (let s = 0; s <= 240; s++) pts.push(P(posFromE(o, (s / 240) * Math.PI * 2)).map((v) => v.toFixed(1)).join(','));
+  for (let s = 0; s <= 300; s++) pts.push(P(posFromE(o, (s / 300) * Math.PI * 2)).map(f).join(','));
   const earth = positionAt(earthOrbit(jd), jd);
   const ast = positionAt(o, jd);
   const [ex, ey] = P(earth), [ax, ay] = P(ast);
   const [qx, qy] = P(posFromE(o, 0));
-  const circle = (r, cls, label) => `<circle cx="${c}" cy="${c}" r="${(r * k).toFixed(1)}" class="${cls}"/>${label ? `<text x="${c}" y="${(c - r * k - 5).toFixed(1)}" class="o-lbl" text-anchor="middle">${label}</text>` : ''}`;
-  const above = ast.z >= 0;
-  const near = Math.hypot(ax - ex, ay - ey) < 40;
+
+  // direction-of-motion arrows (prograde = counter-clockwise seen from above)
+  const arrowAt = (orbit, E, cls) => {
+    const p1 = P(posFromE(orbit, E)), p2 = P(posFromE(orbit, E + 0.04));
+    const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI;
+    return `<path d="M-5,-4 L4,0 L-5,4" class="o-arrow ${cls}" transform="translate(${f(p1[0])},${f(p1[1])}) rotate(${f(ang)})"/>`;
+  };
+  const earthEl = { a: 1, e: 0, i: 0, node: 0, peri: 0 };
+
+  // callout labels pushed radially outside all orbits; separated if the two bodies are close in angle
+  let aE = Math.atan2(ey - c, ex - c), aA = Math.atan2(ay - c, ax - c);
+  let d = Math.atan2(Math.sin(aA - aE), Math.cos(aA - aE));
+  const minSep = 0.42;
+  if (Math.abs(d) < minSep) {
+    const mid = aE + d / 2, sgn = d >= 0 ? 1 : -1;
+    aE = mid - sgn * minSep / 2;
+    aA = mid + sgn * minSep / 2;
+  }
+  const RL = maxR * k + 26;
+  const callout = (bx, by, ang, text, cls) => {
+    const lx = c + Math.cos(ang) * RL, ly = c + Math.sin(ang) * RL;
+    const anchor = Math.cos(ang) > 0.25 ? 'start' : Math.cos(ang) < -0.25 ? 'end' : 'middle';
+    const tx = lx + (anchor === 'start' ? 6 : anchor === 'end' ? -6 : 0);
+    const ty = ly + (anchor === 'middle' ? (Math.sin(ang) > 0 ? 14 : -6) : 4);
+    return `<line x1="${f(bx)}" y1="${f(by)}" x2="${f(lx)}" y2="${f(ly)}" class="o-leader ${cls}"/>
+      <text x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor}" class="o-callout ${cls}">${text}</text>`;
+  };
+
+  const circle = (r, cls) => `<circle cx="${c}" cy="${c}" r="${f(r * k)}" class="${cls}"/>`;
   return `
   <svg viewBox="0 0 ${S} ${S}" class="orbit-svg" role="img" aria-label="Orbita di ${esc(name)} attorno al Sole confrontata con quelle di Venere, Terra e Marte">
-    <defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff6d5"/><stop offset=".45" stop-color="#ffb35c"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient></defs>
-    ${circle(0.723, 'o-planet', maxR < 2.4 ? 'Venere' : '')}
-    ${circle(1.0, 'o-earth', '')}
-    ${circle(1.524, 'o-planet', 'Marte')}
+    <defs>
+      <radialGradient id="sunG"><stop offset="0" stop-color="#fff6d5"/><stop offset=".4" stop-color="#ffb35c"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="earthG" cx=".35" cy=".35"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".5" stop-color="#2f7fd6"/><stop offset="1" stop-color="#0b2a66"/></radialGradient>
+    </defs>
+    ${circle(0.723, 'o-planet')}
+    ${circle(1.524, 'o-planet')}
+    ${circle(1.0, 'o-earth')}
+    ${arrowAt(earthEl, 2.2, 'earth')}
     <polyline points="${pts.join(' ')}" class="o-path${hazard ? ' hz' : ''}"/>
-    <circle cx="${c}" cy="${c}" r="16" fill="url(#sunG)"/><circle cx="${c}" cy="${c}" r="5" fill="#ffe7a8"/>
-    <circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="2.5" class="o-peri"/>
-    <text x="${(qx + 6).toFixed(1)}" y="${(qy + 12).toFixed(1)}" class="o-lbl">perielio</text>
-    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" class="o-earth-dot"/>
-    <text x="${(ex + 9).toFixed(1)}" y="${(ey - 8).toFixed(1)}" class="o-lbl strong">Terra oggi</text>
-    <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5" class="o-ast${hazard ? ' hz' : ''}"/>
-    <text x="${(near ? ax - 8 : ax + 8).toFixed(1)}" y="${(ay + (near ? 18 : 14)).toFixed(1)}" text-anchor="${near ? 'end' : 'start'}" class="o-lbl strong">${esc(name)} oggi${above ? '' : ' (sotto l\'eclittica)'}</text>
+    ${arrowAt(o, Math.PI * 0.7, hazard ? 'hz' : 'ast')}
+    <circle cx="${c}" cy="${c}" r="22" fill="url(#sunG)"/><circle cx="${c}" cy="${c}" r="6" fill="#ffe7a8"/>
+    <circle cx="${f(qx)}" cy="${f(qy)}" r="3" class="o-peri"/>
+    ${callout(ex, ey, aE, 'Terra', 'earth')}
+    ${callout(ax, ay, aA, esc(name), hazard ? 'hz' : 'ast')}
+    <circle cx="${f(ex)}" cy="${f(ey)}" r="11" class="o-earth-halo"/>
+    <circle cx="${f(ex)}" cy="${f(ey)}" r="7" fill="url(#earthG)" class="o-earth-dot"/>
+    <rect x="${f(ax - 5)}" y="${f(ay - 5)}" width="10" height="10" transform="rotate(45 ${f(ax)} ${f(ay)})" class="o-ast${hazard ? ' hz' : ''}"/>
   </svg>`;
+}
+
+function orbitLegend(hazard, below) {
+  return `<ul class="orbit-legend">
+    <li><i class="ol-sun"></i>Sole</li>
+    <li><i class="ol-earth"></i>Terra e la sua orbita</li>
+    <li><i class="ol-ast${hazard ? ' hz' : ''}"></i>Asteroide e la sua orbita${below ? ' <span class="dim">(oggi sotto il piano dell\'orbita terrestre)</span>' : ''}</li>
+    <li><i class="ol-planet"></i>Orbite di Venere (interna) e Marte (esterna)</li>
+    <li><i class="ol-peri"></i>Perielio: punto più vicino al Sole</li>
+    <li><i class="ol-arrow"></i>Verso del moto</li>
+  </ul>`;
 }
 
 function approachesHtml(list) {
@@ -203,8 +247,8 @@ export function renderOrbitPanel(root, row, d) {
   root.innerHTML = `
     <div class="orbit-grid">
       <div class="orbit-figure">
-        ${hasOrbit ? orbitSvg(o, row.name, row.hazard) : '<p class="dim">Elementi orbitali non disponibili.</p>'}
-        <p class="note">Vista dall'alto del Sistema Solare interno (orbita proiettata sul piano dell'orbita terrestre). Posizioni calcolate per oggi dagli elementi orbitali JPL.</p>
+        ${hasOrbit ? orbitSvg(o, row.name, row.hazard) + orbitLegend(row.hazard, positionAt(o, jdNow()).z < 0) : '<p class="dim">Elementi orbitali non disponibili.</p>'}
+        <p class="note">Il Sistema Solare interno visto dall'alto, con le posizioni di oggi calcolate dagli elementi orbitali del JPL. I pianeti ruotano tutti in senso antiorario.</p>
       </div>
       <div class="orbit-facts">
         <div class="risk-card${row.hazard ? ' hz' : ''}">

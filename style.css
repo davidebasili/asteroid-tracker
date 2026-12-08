@@ -355,3 +355,43 @@ footer { text-align: center; padding: 30px 4% 50px; font-size: 0.8rem; color: va
 @media (max-width: 520px) {
   .ap-cols { grid-template-columns: 1fr; }
 }
+
+/* orbit diagram v2 */
+.orbit-svg .o-planet { fill: none; stroke: rgba(154,163,199,0.22); stroke-dasharray: 2 5; }
+.orbit-svg .o-earth { fill: none; stroke: #3fa7e0; stroke-width: 2; opacity: 0.9; }
+.orbit-svg .o-path { fill: none; stroke: #c8beff; stroke-width: 2.2; }
+.orbit-svg .o-path.hz { stroke: var(--hz); }
+.orbit-svg .o-arrow { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.orbit-svg .o-arrow.earth { stroke: #3fa7e0; }
+.orbit-svg .o-arrow.ast { stroke: #c8beff; }
+.orbit-svg .o-arrow.hz { stroke: var(--hz); }
+.orbit-svg .o-earth-halo { fill: rgba(63,167,224,0.18); stroke: rgba(63,167,224,0.6); stroke-width: 1; }
+.orbit-svg .o-earth-dot { stroke: #03040c; stroke-width: 1.5; }
+.orbit-svg .o-ast { fill: #c8beff; stroke: #03040c; stroke-width: 1.5; }
+.orbit-svg .o-ast.hz { fill: var(--hz); }
+.orbit-svg .o-peri { fill: var(--sun); }
+.orbit-svg .o-leader { stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.8; }
+.orbit-svg .o-leader.earth { stroke: #7cc4ef; }
+.orbit-svg .o-leader.ast { stroke: #c8beff; }
+.orbit-svg .o-leader.hz { stroke: #ff8a8e; }
+.orbit-svg .o-callout { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; }
+.orbit-svg .o-callout.earth { fill: #9fd3f2; }
+.orbit-svg .o-callout.ast { fill: #d9d2ff; }
+.orbit-svg .o-callout.hz { fill: #ffb3b5; }
+.orbit-legend { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 8px 4px 4px; font-size: 0.8rem; color: var(--text); }
+.orbit-legend li { display: flex; align-items: center; gap: 9px; line-height: 1.3; }
+.orbit-legend i { flex: none; display: inline-block; position: relative; }
+.ol-sun { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(#fff6d5, #ffb35c 60%, transparent 70%); box-shadow: 0 0 8px #ffb35c; }
+.ol-earth { width: 22px; height: 12px; }
+.ol-earth::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid #3fa7e0; }
+.ol-earth::after { content: ""; position: absolute; left: 6px; top: 1px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #bfe6ff, #2f7fd6 50%, #0b2a66); }
+.ol-ast { width: 22px; height: 12px; }
+.ol-ast::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid #c8beff; }
+.ol-ast::after { content: ""; position: absolute; left: 7px; top: 2px; width: 8px; height: 8px; background: #c8beff; transform: rotate(45deg); }
+.ol-ast.hz::before { border-color: var(--hz); }
+.ol-ast.hz::after { background: var(--hz); }
+.ol-planet { width: 22px; border-top: 2px dashed rgba(154,163,199,0.5); }
+.ol-peri { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); margin: 0 7px; }
+.ol-arrow { width: 22px; height: 12px; }
+.ol-arrow::before { content: "➜"; position: absolute; left: 3px; top: -3px; color: var(--muted); font-style: normal; font-size: 13px; }
+@media (max-width: 520px) { .orbit-legend { grid-template-columns: 1fr; } }
